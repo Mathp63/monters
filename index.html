@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Atelier Montres">
+  <meta name="theme-color" content="#1e1508">
+  <title>Atelier Montres</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f0e8;
+      --bg2: #faf7f2;
+      --dark: #1e1508;
+      --gold: #8b6914;
+      --gold-light: #c8b89a;
+      --text: #2c2416;
+      --text2: #6b5a3e;
+      --text3: #9a8a72;
+      --green: #4a7c59;
+      --amber: #b5651d;
+      --red: #8b2635;
+      --border: #e0d5c5;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: var(--dark); }
+    body {
+      font-family: 'Crimson Text', Georgia, serif;
+      color: var(--text);
+      background: var(--bg);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: var(--dark);
+      padding: calc(var(--safe-top) + 16px) 20px 16px;
+      border-bottom: 2px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-eyebrow { font-size: 9px; letter-spacing: 4px; color: var(--gold); text-transform: uppercase; font-family: 'Playfair Display', serif; margin-bottom: 2px; }
+    .header-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #f5f0e8; }
+    .header-sub { font-size: 13px; color: var(--gold-light); font-style: italic; margin-top: 2px; }
+
+    /* Stats bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--dark);
+      border-bottom: 3px solid var(--gold);
+    }
+    .stat-item {
+      padding: 10px 8px;
+      text-align: center;
+      border-right: 1px solid #3a2e18;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-label { font-size: 8px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); display: block; margin-bottom: 2px; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: #f5f0e8; display: block; }
+    .stat-value.green { color: #7ec89a; }
+    .stat-value.red { color: #e07080; }
+    .stat-value.gold { color: var(--gold); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: calc(var(--safe-top) + 86px);
+      z-index: 99;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      font-family: 'Crimson Text', serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: none;
+      background: transparent;
+      color: var(--text3);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--gold); font-weight: 600; }
+
+    /* Content */
+    .content { padding: 16px; padding-bottom: calc(var(--safe-bot) + 80px); }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      bottom: calc(var(--safe-bot) + 20px);
+      right: max(calc((100vw - 480px)/2 + 20px), 20px);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      font-size: 26px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 20px rgba(139,105,20,.4);
+      z-index: 200;
+      transition: transform .15s, background .15s;
+    }
+    .fab:active { transform: scale(.92); background: #6b5010; }
+
+    /* Cards */
+    .card {
+      background: var(--bg2);
+      border: 1.5px solid var(--gold-light);
+      border-radius: 4px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+      -webkit-user-select: none;
+      active:background: #f0e8d8;
+    }
+    .card-header:active { background: #f0e8d8; }
+    .card-brand { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 700; }
+    .card-model { font-size: 14px; color: var(--text2); }
+    .card-year { font-size: 12px; color: var(--text3); font-style: italic; }
+    .card-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 5px; align-items: center; }
+    .card-chevron { color: var(--gold); font-size: 14px; transition: transform .2s; flex-shrink: 0; }
+    .card-chevron.open { transform: rotate(180deg); }
+    .card-body { border-top: 1px solid var(--border); padding: 14px 16px; animation: fadeIn .2s; }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 2px;
+      border: 1px solid;
+      font-family: 'Crimson Text', serif;
+    }
+    .badge-brown { background: #f5f0e8; color: var(--text2); border-color: var(--gold-light); }
+    .badge-green { background: #edf5ef; color: var(--green); border-color: #a8d4b3; }
+    .badge-amber { background: #fff8ed; color: var(--amber); border-color: #e8c87a; }
+    .badge-red { background: #fdf0f0; color: var(--red); border-color: #e8a0a8; }
+
+    /* Price chips */
+    .chip { font-size: 12px; color: var(--gold); font-family: 'Crimson Text', serif; }
+    .chip.marge-pos { color: var(--green); font-weight: 600; }
+    .chip.marge-neg { color: var(--red); font-weight: 600; }
+
+    /* Form */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group.full { grid-column: span 2; }
+    .form-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); font-family: 'Crimson Text', serif; }
+    .form-input, .form-select {
+      background: var(--bg);
+      border: 1px solid var(--gold-light);
+      border-radius: 2px;
+      padding: 9px 10px;
+      font-family: 'Crimson Text', serif;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+      -webkit-appearance: none;
+    }
+    .form-input:focus, .form-select:focus { border-color: var(--gold); }
+
+    /* Inline edit */
+    .inline-field { margin-bottom: 10px; }
+    .inline-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; display: block; }
+    .inline-input {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--gold-light);
+      padding: 3px 2px;
+      font-family: 'Crimson Text', serif;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+    }
+    .inline-select {
+      background: transparent;
+      border: none;
+      border-bottom: 1px dashed var(--gold-light);
+      padding: 3px 2px;
+      font-family: 'Crimson Text', serif;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      width: 100%;
+      -webkit-appearance: none;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--dark);
+      color: #f5f0e8;
+      border: none;
+      padding: 11px 22px;
+      font-family: 'Crimson Text', serif;
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn-primary:active { opacity: .8; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--gold);
+      border: 1px solid var(--gold-light);
+      padding: 11px 22px;
+      font-family: 'Crimson Text', serif;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn-save {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-family: 'Crimson Text', serif;
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid #e8a0a8;
+      padding: 10px 16px;
+      font-family: 'Crimson Text', serif;
+      font-size: 13px;
+      cursor: pointer;
+      border-radius: 2px;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+
+    /* Dep row */
+    .dep-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .dep-desc { flex: 1; font-size: 14px; color: var(--text); }
+    .dep-amount { font-size: 13px; color: var(--gold); font-family: 'Crimson Text', serif; white-space: nowrap; }
+    .dep-amount input { width: 70px; text-align: right; font-size: 13px; color: var(--gold); background: transparent; border: none; border-bottom: 1px dashed var(--gold-light); outline: none; font-family: 'Crimson Text', serif; padding: 2px 2px; }
+
+    /* Section header */
+    .section-title { font-size: 9px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+
+    /* Modal overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(30,21,8,.7);
+      z-index: 300;
+      display: flex;
+      align-items: flex-end;
+      animation: fadeIn .2s;
+    }
+    .modal {
+      background: var(--bg2);
+      border-top: 3px solid var(--gold);
+      border-radius: 12px 12px 0 0;
+      padding: 20px 20px calc(var(--safe-bot) + 20px);
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp .25s ease-out;
+    }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-close { background: none; border: none; font-size: 22px; color: var(--text3); cursor: pointer; padding: 0 4px; }
+
+    /* Empty state */
+    .empty { text-align: center; padding: 40px 20px; color: var(--text3); font-style: italic; font-size: 15px; }
+
+    /* Dep group title */
+    .dep-group-title { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+
+    /* Footer */
+    .footer { text-align: center; font-size: 11px; color: var(--text3); font-style: italic; padding: 12px; }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-eyebrow">◆ Carnet de bord ◆</div>
+  <div class="header-title">Atelier Montres</div>
+  <div class="header-sub">Suivi achats · travaux · reventes</div>
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('montres')" id="tab-montres">⌚ Montres</button>
+  <button class="tab-btn" onclick="switchTab('depenses')" id="tab-depenses">💶 Dépenses</button>
+</div>
+
+<div class="content" id="content"></div>
+
+<button class="fab" id="fabBtn" onclick="openAddModal()">+</button>
+
+<div id="modalContainer"></div>
+
+<script>
+// ─── Data ───────────────────────────────────────────────
+const STORAGE_KEY = 'atelier_montres_v1';
+
+function loadData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return {
+    watches: [
+      {
+        id: 1,
+        marque: "Kelton",
+        modele: "Automatic Jour/Date",
+        annee: "~1970",
+        achat: 25,
+        etat: "Verre rayé, jour/date fonctionne",
+        statut: "en cours",
+        revente: null,
+        notes: "Verre à changer, bracelet à trouver"
+      }
+    ],
+    depenses: [
+      { id: 101, watchId: 1, categorie: "consommable", description: "Verre minéral bombé", montant: null, statut: "prévu" },
+      { id: 102, watchId: 1, categorie: "consommable", description: "Bracelet cuir ou mesh", montant: null, statut: "prévu" }
+    ],
+    nextId: 200
+  };
+}
+
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+let state = loadData();
+let currentTab = 'montres';
+let expandedWatchId = state.watches[0]?.id || null;
+
+// ─── Helpers ────────────────────────────────────────────
+function fmt(n) {
+  if (n === null || n === undefined || n === '') return '—';
+  return Number(n).toFixed(0) + ' €';
+}
+
+function watchCost(watchId) {
+  const w = state.watches.find(x => x.id === watchId);
+  const deps = state.depenses.filter(d => d.watchId === watchId && d.statut === 'acheté' && d.montant);
+  return (w?.achat || 0) + deps.reduce((s, d) => s + Number(d.montant), 0);
+}
+
+function getStats() {
+  const totalAchat = state.watches.reduce((s, w) => s + (w.achat || 0), 0);
+  const totalDeps = state.depenses.filter(d => d.statut === 'acheté' && d.montant).reduce((s, d) => s + Number(d.montant), 0);
+  const totalInvesti = totalAchat + totalDeps;
+  const totalRevente = state.watches.filter(w => w.statut === 'vendue' && w.revente).reduce((s, w) => s + Number(w.revente), 0);
+  const marge = totalRevente - totalInvesti;
+  const enCours = state.watches.filter(w => w.statut !== 'vendue').length;
+  return { totalInvesti, totalRevente, marge, enCours };
+}
+
+function statusBadge(s) {
+  if (s === 'vendue') return 'badge-green';
+  if (s === 'terminée') return 'badge-amber';
+  return 'badge-brown';
+}
+
+function nextId() {
+  return ++state.nextId;
+}
+
+// ─── Render Stats ────────────────────────────────────────
+function renderStats() {
+  const { totalInvesti, totalRevente, marge, enCours } = getStats();
+  const margeClass = totalRevente === 0 ? 'gold' : marge >= 0 ? 'green' : 'red';
+  const margeStr = totalRevente === 0 ? '—' : (marge >= 0 ? '+' : '') + fmt(marge);
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-item"><span class="stat-label">Investi</span><span class="stat-value">${fmt(totalInvesti)}</span></div>
+    <div class="stat-item"><span class="stat-label">En cours</span><span class="stat-value gold">${enCours}</span></div>
+    <div class="stat-item"><span class="stat-label">Revendu</span><span class="stat-value">${fmt(totalRevente)}</span></div>
+    <div class="stat-item"><span class="stat-label">Bilan</span><span class="stat-value ${margeClass}">${margeStr}</span></div>
+  `;
+}
+
+// ─── Render Montres ──────────────────────────────────────
+function renderMontres() {
+  const el = document.getElementById('content');
+  if (state.watches.length === 0) {
+    el.innerHTML = `<div class="empty">Aucune montre enregistrée.<br>Appuyez sur + pour commencer.</div>`;
+    return;
+  }
+  el.innerHTML = state.watches.map(w => {
+    const cost = watchCost(w.id);
+    const isOpen = expandedWatchId === w.id;
+    const marge = w.revente ? (Number(w.revente) - cost) : null;
+    const wDeps = state.depenses.filter(d => d.watchId === w.id);
+
+    return `
+    <div class="card">
+      <div class="card-header" onclick="toggleWatch(${w.id})">
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:baseline;gap:6px;flex-wrap:wrap">
+            <span class="card-brand">${w.marque}</span>
+            ${w.modele ? `<span class="card-model">— ${w.modele}</span>` : ''}
+            ${w.annee ? `<span class="card-year">${w.annee}</span>` : ''}
+          </div>
+          <div class="card-meta">
+            <span class="badge ${statusBadge(w.statut)}">${w.statut}</span>
+            <span class="chip">${fmt(w.achat)}</span>
+            ${cost > w.achat ? `<span class="chip">total ${fmt(cost)}</span>` : ''}
+            ${marge !== null ? `<span class="chip ${marge >= 0 ? 'marge-pos' : 'marge-neg'}">${marge >= 0 ? '+' : ''}${fmt(marge)}</span>` : ''}
+          </div>
+        </div>
+        <span class="card-chevron ${isOpen ? 'open' : ''}">▾</span>
+      </div>
+      ${isOpen ? `
+      <div class="card-body">
+        <div class="form-grid" style="margin-bottom:12px">
+          <div class="inline-field">
+            <label class="inline-label">État</label>
+            <input class="inline-input" value="${w.etat || ''}" onchange="updateWatch(${w.id},'etat',this.value)" placeholder="État...">
+          </div>
+          <div class="inline-field">
+            <label class="inline-label">Statut</label>
+            <select class="inline-select" onchange="updateWatch(${w.id},'statut',this.value)">
+              ${['en cours','terminée','vendue'].map(s => `<option ${w.statut===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <div class="inline-field">
+            <label class="inline-label">Prix de revente (€)</label>
+            <input class="inline-input" type="number" value="${w.revente || ''}" onchange="updateWatch(${w.id},'revente',this.value)" placeholder="0">
+          </div>
+          <div class="inline-field">
+            <label class="inline-label">Notes</label>
+            <input class="inline-input" value="${w.notes || ''}" onchange="updateWatch(${w.id},'notes',this.value)" placeholder="Notes...">
+          </div>
+        </div>
+
+        <div class="section-title">
+          Dépenses liées
+          <button onclick="openAddDepModal(${w.id})" style="font-size:11px;padding:3px 10px;background:var(--dark);color:#f5f0e8;border:none;border-radius:2px;font-family:'Crimson Text',serif;letter-spacing:1px;cursor:pointer;">+ Ajouter</button>
+        </div>
+        ${wDeps.length === 0 ? `<p style="font-size:13px;color:var(--text3);font-style:italic;margin-bottom:8px">Aucune dépense</p>` : ''}
+        ${wDeps.map(d => `
+          <div class="dep-row">
+            <span class="badge ${d.statut === 'acheté' ? 'badge-green' : 'badge-brown'}" onclick="toggleDepStatut(${d.id})" style="cursor:pointer;flex-shrink:0">${d.statut}</span>
+            <span class="dep-desc">${d.description}</span>
+            <div class="dep-amount">${d.montant ? fmt(d.montant) : ''}<input type="number" value="${d.montant || ''}" onchange="updateDep(${d.id},'montant',this.value)" placeholder="€"></div>
+          </div>
+        `).join('')}
+
+        <div class="btn-row" style="margin-top:14px">
+          <button class="btn-danger" onclick="deleteWatch(${w.id})">Supprimer</button>
+        </div>
+      </div>
+      ` : ''}
+    </div>`;
+  }).join('') + `<div class="footer">◆ Données sauvegardées sur votre iPhone ◆</div>`;
+}
+
+// ─── Render Dépenses ─────────────────────────────────────
+function renderDepenses() {
+  const el = document.getElementById('content');
+  const allDeps = state.depenses;
+
+  if (allDeps.length === 0) {
+    el.innerHTML = `<div class="empty">Aucune dépense enregistrée.<br>Appuyez sur + pour ajouter.</div>`;
+    return;
+  }
+
+  const totalAchete = allDeps.filter(d => d.statut === 'acheté' && d.montant).reduce((s,d) => s + Number(d.montant), 0);
+
+  // Group by watch
+  const groups = [
+    { id: null, label: 'Général / Outils' },
+    ...state.watches.map(w => ({ id: w.id, label: `${w.marque}${w.modele ? ' — ' + w.modele : ''}` }))
+  ];
+
+  let html = `<div style="font-size:13px;color:var(--text3);font-style:italic;margin-bottom:16px;text-align:right">Total dépensé : <strong style="color:var(--gold)">${fmt(totalAchete)}</strong></div>`;
+
+  groups.forEach(g => {
+    const deps = allDeps.filter(d => g.id === null ? !d.watchId : d.watchId === g.id);
+    if (deps.length === 0) return;
+    const groupTotal = deps.filter(d => d.statut === 'acheté' && d.montant).reduce((s,d) => s + Number(d.montant), 0);
+    html += `<div class="dep-group-title"><span>${g.label}</span>${groupTotal > 0 ? `<span>${fmt(groupTotal)}</span>` : ''}</div>`;
+    html += deps.map(d => `
+      <div class="dep-row">
+        <span class="badge ${d.statut === 'acheté' ? 'badge-green' : 'badge-brown'}" onclick="toggleDepStatut(${d.id})" style="cursor:pointer;flex-shrink:0">${d.statut}</span>
+        <div style="flex:1;min-width:0">
+          <div class="dep-desc">${d.description}</div>
+          <div style="font-size:11px;color:var(--text3)">${d.categorie}</div>
+        </div>
+        <div class="dep-amount"><input type="number" value="${d.montant || ''}" onchange="updateDep(${d.id},'montant',this.value)" placeholder="€"></div>
+      </div>
+    `).join('');
+  });
+
+  html += `<div class="footer">◆ Touchez le badge pour changer le statut ◆</div>`;
+  el.innerHTML = html;
+}
+
+// ─── Modals ──────────────────────────────────────────────
+function openAddModal() {
+  if (currentTab === 'montres') openAddWatchModal();
+  else openAddDepModal(null);
+}
+
+function openAddWatchModal() {
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="closeModal(event)">
+      <div class="modal">
+        <div class="modal-title">
+          Nouvelle montre
+          <button class="modal-close" onclick="closeModalDirect()">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label class="form-label">Marque *</label><input class="form-input" id="nw-marque" placeholder="Kelton, Lip, Yema..."></div>
+          <div class="form-group"><label class="form-label">Modèle</label><input class="form-input" id="nw-modele" placeholder="Automatic..."></div>
+          <div class="form-group"><label class="form-label">Année</label><input class="form-input" id="nw-annee" placeholder="~1970"></div>
+          <div class="form-group"><label class="form-label">Prix d'achat (€) *</label><input class="form-input" type="number" id="nw-achat" placeholder="35"></div>
+          <div class="form-group full"><label class="form-label">État initial</label><input class="form-input" id="nw-etat" placeholder="Verre rayé, fonctionne..."></div>
+          <div class="form-group full"><label class="form-label">Notes</label><input class="form-input" id="nw-notes" placeholder="À retaper, chercher bracelet..."></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-save" onclick="saveNewWatch()">Ajouter</button>
+          <button class="btn-secondary" onclick="closeModalDirect()">Annuler</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function openAddDepModal(preWatchId) {
+  const watchOptions = state.watches.map(w => `<option value="${w.id}" ${preWatchId === w.id ? 'selected' : ''}>${w.marque} ${w.modele || ''}</option>`).join('');
+  document.getElementById('modalContainer').innerHTML = `
+    <div class="modal-overlay" onclick="closeModal(event)">
+      <div class="modal">
+        <div class="modal-title">
+          Nouvelle dépense
+          <button class="modal-close" onclick="closeModalDirect()">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group full">
+            <label class="form-label">Montre associée</label>
+            <select class="form-select" id="nd-watch">
+              <option value="">Général / Outil</option>
+              ${watchOptions}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catégorie</label>
+            <select class="form-select" id="nd-cat">
+              <option>consommable</option>
+              <option>outil</option>
+              <option>pièce détachée</option>
+              <option>autre</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Statut</label>
+            <select class="form-select" id="nd-statut">
+              <option>prévu</option>
+              <option>acheté</option>
+            </select>
+          </div>
+          <div class="form-group full"><label class="form-label">Description *</label><input class="form-input" id="nd-desc" placeholder="Verre minéral 30mm, bracelet cuir..."></div>
+          <div class="form-group full"><label class="form-label">Montant (€)</label><input class="form-input" type="number" id="nd-montant" placeholder="0.00"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-save" onclick="saveNewDep()">Ajouter</button>
+          <button class="btn-secondary" onclick="closeModalDirect()">Annuler</button>
+        </div>
+      </div>
+    </div>`;
+}
+
+function closeModal(e) {
+  if (e.target.classList.contains('modal-overlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modalContainer').innerHTML = '';
+}
+
+// ─── Actions ─────────────────────────────────────────────
+function saveNewWatch() {
+  const marque = document.getElementById('nw-marque').value.trim();
+  const achat = document.getElementById('nw-achat').value;
+  if (!marque || !achat) { alert('Marque et prix requis'); return; }
+  state.watches.push({
+    id: nextId(),
+    marque,
+    modele: document.getElementById('nw-modele').value.trim(),
+    annee: document.getElementById('nw-annee').value.trim(),
+    achat: Number(achat),
+    etat: document.getElementById('nw-etat').value.trim(),
+    statut: 'en cours',
+    revente: null,
+    notes: document.getElementById('nw-notes').value.trim(),
+  });
+  saveData();
+  closeModalDirect();
+  render();
+}
+
+function saveNewDep() {
+  const desc = document.getElementById('nd-desc').value.trim();
+  if (!desc) { alert('Description requise'); return; }
+  const watchIdStr = document.getElementById('nd-watch').value;
+  const montantStr = document.getElementById('nd-montant').value;
+  state.depenses.push({
+    id: nextId(),
+    watchId: watchIdStr ? Number(watchIdStr) : null,
+    categorie: document.getElementById('nd-cat').value,
+    description: desc,
+    montant: montantStr ? Number(montantStr) : null,
+    statut: document.getElementById('nd-statut').value,
+  });
+  saveData();
+  closeModalDirect();
+  render();
+}
+
+function updateWatch(id, field, value) {
+  const w = state.watches.find(x => x.id === id);
+  if (!w) return;
+  w[field] = field === 'achat' || field === 'revente' ? (value ? Number(value) : null) : value;
+  saveData();
+  renderStats();
+  if (field === 'statut' || field === 'revente') render();
+}
+
+function updateDep(id, field, value) {
+  const d = state.depenses.find(x => x.id === id);
+  if (!d) return;
+  d[field] = field === 'montant' ? (value ? Number(value) : null) : value;
+  saveData();
+  renderStats();
+}
+
+function toggleDepStatut(id) {
+  const d = state.depenses.find(x => x.id === id);
+  if (!d) return;
+  d.statut = d.statut === 'prévu' ? 'acheté' : 'prévu';
+  saveData();
+  render();
+}
+
+function toggleWatch(id) {
+  expandedWatchId = expandedWatchId === id ? null : id;
+  renderMontres();
+}
+
+function deleteWatch(id) {
+  if (!confirm('Supprimer cette montre et ses dépenses ?')) return;
+  state.watches = state.watches.filter(w => w.id !== id);
+  state.depenses = state.depenses.filter(d => d.watchId !== id);
+  expandedWatchId = null;
+  saveData();
+  render();
+}
+
+// ─── Tab switching ───────────────────────────────────────
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  render();
+}
+
+// ─── Main render ─────────────────────────────────────────
+function render() {
+  renderStats();
+  if (currentTab === 'montres') renderMontres();
+  else renderDepenses();
+}
+
+render();
+</script>
+</body>
+</html>
